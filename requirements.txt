@@ -22,6 +22,7 @@ httpx>=0.27                 # HTTP fallback when WS is unavailable
 
 # ── Phase 3 (backend) ───────────────────────────────────────────────────────────
 fastapi>=0.111
+python-multipart>=0.0.9     # required for file uploads (CSV bulk import)
 uvicorn[standard]>=0.29
 sqlalchemy[asyncio]>=2.0
 aiosqlite>=0.20             # SQLite async driver (zero-config default)
