@@ -1,0 +1,53 @@
+# ── AI Exam Monitor v5 — All Phase Requirements ────────────────────────────────
+# Install: pip install -r requirements.txt
+
+# ── Core detector (v2 originals) ────────────────────────────────────────────────
+opencv-python>=4.8
+mediapipe>=0.10
+ultralytics>=8.0
+pandas>=2.0
+numpy>=1.24
+
+# ── Phase 1 ─────────────────────────────────────────────────────────────────────
+face_recognition>=1.3.0     # requires dlib — see notes
+reportlab>=4.0
+
+# ── Phase 2 ─────────────────────────────────────────────────────────────────────
+pyaudio>=0.2.13             # see platform notes
+webrtcvad>=2.0.10
+
+# ── Phase 3 (detector side) ─────────────────────────────────────────────────────
+websockets>=12.0
+httpx>=0.27                 # HTTP fallback when WS is unavailable
+
+# ── Phase 3 (backend) ───────────────────────────────────────────────────────────
+fastapi>=0.111
+uvicorn[standard]>=0.29
+sqlalchemy[asyncio]>=2.0
+aiosqlite>=0.20             # SQLite async driver (zero-config default)
+asyncpg>=0.29               # PostgreSQL async driver (optional)
+passlib[bcrypt]>=1.7
+pyjwt>=2.8
+pydantic>=2.0
+
+# ────────────────────────────────────────────────────────────────────────────────
+# face_recognition (dlib) install notes
+# ────────────────────────────────────────────────────────────────────────────────
+# Linux:   sudo apt install cmake build-essential && pip install dlib face_recognition
+# macOS:   brew install cmake && pip install dlib face_recognition
+# Windows: install VS Build Tools then pip install cmake dlib face_recognition
+#
+# Pre-built dlib wheels (Windows):
+#   pip install dlib --find-links https://github.com/z-mahmud22/Dlib_Windows_Python3.x/releases
+#
+# face_recognition is optional — auth is silently disabled without it.
+
+# ────────────────────────────────────────────────────────────────────────────────
+# pyaudio install notes
+# ────────────────────────────────────────────────────────────────────────────────
+# Linux:   sudo apt install portaudio19-dev && pip install pyaudio
+# macOS:   brew install portaudio && pip install pyaudio
+# Windows: pip install pyaudio  (or: pip install pipwin && pipwin install pyaudio)
+#
+# pyaudio + webrtcvad are optional — audio monitoring is silently disabled.
+# Use --no-audio flag to skip even when libs are present.
