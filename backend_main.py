@@ -44,7 +44,7 @@ from fastapi import (
     WebSocketDisconnect, status,
 )
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from passlib.context import CryptContext
@@ -525,65 +525,25 @@ async def me(user: User = Depends(current_user)):
     return user
 
 
-# ═══════════════════════════════════════════════════════════════════════════════════
-# CANDIDATE ROUTES  (admin/teacher only – unchanged)
-# ═══════════════════════════════════════════════════════════════════════════════════
-@app.post("/api/candidates", response_model=CandidateOut, tags=["candidates"])
-async def create_candidate(
-    body: CandidateCreate,
-    _: User = Depends(require("admin", "teacher")),
-    db: AsyncSession = Depends(get_db)
-):
-    # Candidate create
-    c = Candidate(
-        name=body.name,
-        email=body.email,
-        notes=body.notes
-    )
-    db.add(c)
 
-    # Agar login account pehle se nahi hai to create karo
-    existing = await db.execute(
-        select(User).where(User.username == body.email)
-    )
-    user = existing.scalar_one_or_none()
-
-    if not user:
-        user = User(
-            username=body.email,                 # Login username
-            email=body.email,
-            hashed_pw=hash_pw("Candidate@123"), # Default password
-            role="candidate"
-        )
-        db.add(user)
-
-    await db.commit()
-    await db.refresh(c)
-
-    return c
+class BulkUploadBody(BaseModel):
+    csv_content: str
+    filename:    str = "upload.csv"
 
 
 @app.post("/api/candidates/bulk", tags=["candidates"])
 async def bulk_create_candidates(
-    file: UploadFile = File(...),
+    body: BulkUploadBody,
     _: User = Depends(require("admin", "teacher")),
     db: AsyncSession = Depends(get_db),
 ):
-    """
-    Upload a CSV file to register multiple candidates at once.
-    CSV format: name,email,notes (header row required)
-    All accounts get password: Candidate@123
-    """
+    """Bulk register candidates from CSV content sent as JSON."""
     import csv, io
 
-    if not file.filename.endswith(".csv"):
+    if not body.filename.endswith(".csv"):
         raise HTTPException(400, "Only .csv files are accepted")
 
-    raw = await file.read()
-    try:
-        text = raw.decode("utf-8-sig")  # handles BOM from Excel
-    except UnicodeDecodeError:
-        text = raw.decode("latin-1")
+    text = body.csv_content
 
     reader = csv.DictReader(io.StringIO(text))
 
@@ -644,6 +604,44 @@ async def bulk_create_candidates(
         "created_emails": created,
         "skipped_emails": skipped,
     }
+
+
+# ═══════════════════════════════════════════════════════════════════════════════════
+# CANDIDATE ROUTES  (admin/teacher only – unchanged)
+# ═══════════════════════════════════════════════════════════════════════════════════
+@app.post("/api/candidates", response_model=CandidateOut, tags=["candidates"])
+async def create_candidate(
+    body: CandidateCreate,
+    _: User = Depends(require("admin", "teacher")),
+    db: AsyncSession = Depends(get_db)
+):
+    # Candidate create
+    c = Candidate(
+        name=body.name,
+        email=body.email,
+        notes=body.notes
+    )
+    db.add(c)
+
+    # Agar login account pehle se nahi hai to create karo
+    existing = await db.execute(
+        select(User).where(User.username == body.email)
+    )
+    user = existing.scalar_one_or_none()
+
+    if not user:
+        user = User(
+            username=body.email,                 # Login username
+            email=body.email,
+            hashed_pw=hash_pw("Candidate@123"), # Default password
+            role="candidate"
+        )
+        db.add(user)
+
+    await db.commit()
+    await db.refresh(c)
+
+    return c
 
 
 @app.get("/api/candidates", response_model=list[CandidateOut], tags=["candidates"])

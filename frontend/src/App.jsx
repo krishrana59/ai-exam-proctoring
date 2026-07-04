@@ -485,10 +485,11 @@ function CandidatesPage() {
     setBulkMsg("");
     setBulkResult(null);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const { data } = await axios.post(`${API}/api/candidates/bulk`, fd, {
-        headers: { "Content-Type": "multipart/form-data" },
+      // Read CSV as text and send as JSON (avoids multipart issues)
+      const csvText = await file.text();
+      const { data } = await axios.post(`${API}/api/candidates/bulk`, {
+        csv_content: csvText,
+        filename: file.name,
       });
       setBulkResult(data);
       setBulkMsg(`✅ Done! ${data.created} created, ${data.skipped} skipped`);
