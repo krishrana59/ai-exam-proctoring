@@ -1,5 +1,0 @@
-Timestamp,Candidate,Event,Severity,Count,Evidence
-2026-07-03 22:19:59,unknown,Face Not Detected,MEDIUM,1,evidence\unknown\20260703_221959_Face_Not_Detected\screenshot.jpg
-2026-07-03 22:20:04,unknown,Unauthorized Object,HIGH,1,evidence\unknown\20260703_222004_Unauthorized_Object\screenshot.jpg
-2026-07-03 22:20:04,unknown,Phone Violation,HIGH,1,evidence\unknown\20260703_222004_Phone_Violation\screenshot.jpg
-2026-07-03 22:20:09,unknown,Face Not Detected,MEDIUM,2,evidence\unknown\20260703_222009_Face_Not_Detected\screenshot.jpg

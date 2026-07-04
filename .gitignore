@@ -1,0 +1,10 @@
+__pycache__/
+evidence/
+*.sqlite
+*.db
+frontend/node_modules/
+.vscode/
+.env
+venv/
+.venv/
+*.pyc
